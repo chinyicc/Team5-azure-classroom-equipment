@@ -26,7 +26,7 @@ namespace Team5.Api.Models
         public ResourceStatus Status { get; set; } = ResourceStatus.Available;
         
 
-        public bool IsDeleted { get; set; } = false;
+        public bool IsDeleted { get; set; } = false; //soft delete flag (to keep track of resources that are no longer in use but still need to be retained for historical data)
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow; // UtcNow because we want to store the time in UTC format (universal time) in the database, which is a common practice for storing timestamps in a consistent manner.
 

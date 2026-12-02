@@ -2,10 +2,10 @@
 {
     public enum ResourceType
     {
-        Classroom = 1,
-        SimulationRoom = 2,
-        Laptop = 3,
-        Tablet = 4,
-        Projector = 5
+        Classroom,
+        SimulationRoom,
+        Laptop,
+        Tablet,
+        Projector
     }
 }

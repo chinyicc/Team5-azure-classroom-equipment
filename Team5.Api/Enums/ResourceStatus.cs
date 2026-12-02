@@ -2,8 +2,8 @@
 {
     public enum ResourceStatus
     {
-        Available = 1,
-        Unavailable = 2,
-        Maintenance = 3 //for things that need repairing 
+        Available,
+        Unavailable,
+        Maintenance //for things that need repairing 
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using Team5.Api.Enums;
 
 namespace Team5.Api.Models
 {
@@ -16,5 +17,7 @@ namespace Team5.Api.Models
 
         public ICollection<Reservation> Reservations { get; set; }
             = new List<Reservation>();
+
+        public UserRole Role { get; set; } = UserRole.Student;
     }
 }
