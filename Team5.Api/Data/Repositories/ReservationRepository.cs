@@ -28,9 +28,9 @@ namespace Team5.Api.Data.Repositories
       return context.Find<Reservation>(reservationId) ?? throw new Exception("Rervation not found with reservation id ");
     }
 
-    public Reservation GetReservationByUserId(int userId)
+    public List<Reservation> GetReservationByUserId(string userId)
     {
-      return context.Find<Reservation>(userId) ?? throw new Exception("Rervation not found with user id ");
+      return context.Reservations.Where(r => r.UserId == userId).ToList() ?? throw new Exception("User not found");
     }
 
     public void CreateReservation(Reservation reservation)

@@ -17,12 +17,12 @@ namespace Team5.Api.Data.Repositories
         this.context = context;
     }
 
-    public IEnumerable<Resource> GetReservations()
+    public IEnumerable<Resource> GetResources()
     {
       return context.Resources.ToList();
     }
 
-    public Resource GetReservationById(int resourceId)
+    public Resource GetResourceById(int resourceId)
     {
       return context.Find<Resource>(resourceId) ?? throw new Exception("Resource Not Found");
     }
@@ -44,7 +44,7 @@ namespace Team5.Api.Data.Repositories
 
     public void DeleteResource(int resourceId)
     {
-      Resource res = context.Resources.Find(resourceId) ?? throw new Exception("Reservation not found");
+      Resource res = context.Resources.Find(resourceId) ?? throw new Exception("Resource not found");
       context.Remove(res);
     }
     private bool disposed = false;

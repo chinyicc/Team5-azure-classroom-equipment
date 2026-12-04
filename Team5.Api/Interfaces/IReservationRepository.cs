@@ -10,7 +10,7 @@ namespace Team5.Api.Interfaces
     {
         IEnumerable<Reservation> GetReservations();
         Reservation GetReservationByReservationId(int reservationId);
-        Reservation GetReservationByUserId(int userId);
+        List<Reservation> GetReservationByUserId(string userId);
 
         void CreateReservation(Reservation reservation);
         void UpdateReservation(Reservation reservation);

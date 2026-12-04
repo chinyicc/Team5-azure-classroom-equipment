@@ -4,8 +4,8 @@ namespace Team5.Api.Interfaces
 {
     public interface IResourceRepository : IDisposable
     {
-        IEnumerable<Resource> GetReservations();
-        Resource GetReservationById(int resourceId);
+        IEnumerable<Resource> GetResources();
+        Resource GetResourceById(int resourceId);
 
         void CreateResource(Resource resource);
         void UpdateResource(Resource resource);
