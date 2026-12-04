@@ -24,5 +24,7 @@ namespace Team5.Api.Models
         public DateTime? CancelledAt { get; set; }
 
         public DateTime? ReturnedAt { get; set; }
+
+    
     }
 }
