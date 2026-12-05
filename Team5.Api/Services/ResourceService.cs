@@ -6,8 +6,8 @@ namespace Team5.Api.Services
 {
     public class ResourceService
     {
-        private IResourceRepository resourceRepository;
-        private IReservationRepository reservationRepository;
+        private readonly IResourceRepository resourceRepository;
+        private readonly IReservationRepository reservationRepository;
 
         public ResourceService(IResourceRepository resourceRepository, IReservationRepository reservationRepository)
         {
