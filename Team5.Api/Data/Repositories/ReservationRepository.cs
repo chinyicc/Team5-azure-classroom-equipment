@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Team5.Api.Enums;
+using Team5.Api.Exceptions;
 using Team5.Api.Interfaces;
 using Team5.Api.Models;
 
@@ -25,12 +26,14 @@ namespace Team5.Api.Data.Repositories
 
     public Reservation GetReservationByReservationId(int reservationId)
     {
-      return context.Find<Reservation>(reservationId) ?? throw new Exception("Rervation not found with reservation id ");
+      return context.Find<Reservation>(reservationId) ?? throw new NotFoundException(
+            $"Reservation with ID {reservationId} was not found."); //when an entity is not found
     }
 
     public List<Reservation> GetReservationByUserId(string userId)
     {
-      return context.Reservations.Where(r => r.UserId == userId).ToList() ?? throw new Exception("User not found");
+      return context.Reservations.Where(r => r.UserId == userId).ToList() ?? throw  new NotFoundException(
+            $"User with ID {userId} was not found.");
     }
 
     public void CreateReservation(Reservation reservation)
@@ -45,13 +48,15 @@ namespace Team5.Api.Data.Repositories
 
     public void DeleteReservation(int reservationId)
     {
-      Reservation reservation = context.Reservations.Find(reservationId) ?? throw new Exception("Reservation not found");
+      Reservation reservation = context.Reservations.Find(reservationId) ?? throw new  NotFoundException(
+            $"Reservation with ID {reservationId} was not found.");
       context.Remove(reservation);
     }
 
     public void CancelReservation(int reservationId)
     {
-      Reservation reservation = context.Reservations.Find(reservationId) ?? throw new Exception("Reservation not found");
+      Reservation reservation = context.Reservations.Find(reservationId) ?? throw new NotFoundException(
+            $"Reservation with ID {reservationId} was not found.");
        reservation.Status = ReservationStatus.Cancelled;
        reservation.CancelledAt = DateTime.UtcNow;
     }
