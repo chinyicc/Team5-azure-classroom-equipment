@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
-using Team5.Api.Enums;
 
 namespace Team5.Api.Models
 {
@@ -12,12 +11,9 @@ namespace Team5.Api.Models
 
         public bool IsActive { get; set; } = true;
 
-        public DateTime CreatedAt { get; set; }
-            = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public ICollection<Reservation> Reservations { get; set; }
-            = new List<Reservation>();
+        public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
 
-        public UserRole Role { get; set; } = UserRole.Student;
     }
 }

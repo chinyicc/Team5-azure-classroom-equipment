@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Team5.Api.Tests/Team5.Api.Tests.csproj" Id="0cf92a99-b80b-401f-93c5-8da511ba9552" />
   <Folder Name="/Solution Items/">
     <File Path="docker-compose.yml" />
   </Folder>
