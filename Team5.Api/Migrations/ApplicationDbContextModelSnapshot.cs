@@ -47,6 +47,29 @@ namespace Team5.Api.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "Role-STUDENT",
+                            ConcurrencyStamp = "Role-STUDENT",
+                            Name = "Student",
+                            NormalizedName = "STUDENT"
+                        },
+                        new
+                        {
+                            Id = "Role-INSTRUCTOR",
+                            ConcurrencyStamp = "Role-INSTRUCTOR",
+                            Name = "Instructor",
+                            NormalizedName = "INSTRUCTOR"
+                        },
+                        new
+                        {
+                            Id = "Role-ADMIN",
+                            ConcurrencyStamp = "Role-ADMIN",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -134,6 +157,58 @@ namespace Team5.Api.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = "S001",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "S002",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "S003",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "S004",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "S005",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "S006",
+                            RoleId = "Role-STUDENT"
+                        },
+                        new
+                        {
+                            UserId = "I001",
+                            RoleId = "Role-INSTRUCTOR"
+                        },
+                        new
+                        {
+                            UserId = "I002",
+                            RoleId = "Role-INSTRUCTOR"
+                        },
+                        new
+                        {
+                            UserId = "I003",
+                            RoleId = "Role-INSTRUCTOR"
+                        },
+                        new
+                        {
+                            UserId = "A001",
+                            RoleId = "Role-ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -208,9 +283,6 @@ namespace Team5.Api.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -247,8 +319,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "EMMA.WILSON@EXAMPLE.COM",
                             NormalizedUserName = "EMMA.WILSON@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIl+jr9aby/EX+rxXZUn//ET0il1Kv0RoyXSybawKOqUUDjUXFddWDm1Dh5zX4pDUw==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S001",
                             TwoFactorEnabled = false,
                             UserName = "emma.wilson@example.com"
@@ -266,8 +338,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "LIAM.MARTIN@EXAMPLE.COM",
                             NormalizedUserName = "LIAM.MARTIN@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEB3mloJXCSTEHZkTIfTqxCfiU+IlQHd6i1+545cZjHkzrjrZgq8YuxwvrNZAwopcfw==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S002",
                             TwoFactorEnabled = false,
                             UserName = "liam.martin@example.com"
@@ -285,8 +357,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "OLIVIA.BROWN@EXAMPLE.COM",
                             NormalizedUserName = "OLIVIA.BROWN@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEALpe+eGIzOFo4pC1N0jaI0cw5vo267ALwaoJ94v3b3em+vMJTH7k43wl+YsY/iX7Q==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S003",
                             TwoFactorEnabled = false,
                             UserName = "olivia.brown@example.com"
@@ -304,8 +376,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "NOAH.TAYLOR@EXAMPLE.COM",
                             NormalizedUserName = "NOAH.TAYLOR@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAELqL92/IZHzC1ZVshf1Pxgq5EbrpmfxZ5dU6ujcPKQHW1+OefVL5JC8TWsd+/Eo+nw==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S004",
                             TwoFactorEnabled = false,
                             UserName = "noah.taylor@example.com"
@@ -323,8 +395,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "SOPHIA.LEE@EXAMPLE.COM",
                             NormalizedUserName = "SOPHIA.LEE@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEP7eKVigpZJZy2p7Er/r+89McYRTKpG78W6tPe7wRL1F7NqZYSz1Eajpz1JC4gSnHQ==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S005",
                             TwoFactorEnabled = false,
                             UserName = "sophia.lee@example.com"
@@ -342,8 +414,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "LUCAS.CLARK@EXAMPLE.COM",
                             NormalizedUserName = "LUCAS.CLARK@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEC3gaWYH1kt44+BHd4UCdbiHDwfQTpQTnm7lTgoNugGAMWr44uJu+zl/ZTsfFKTIVQ==",
                             PhoneNumberConfirmed = false,
-                            Role = 0,
                             SecurityStamp = "SEC-S006",
                             TwoFactorEnabled = false,
                             UserName = "lucas.clark@example.com"
@@ -361,8 +433,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "DANIEL.ANDERSON@EXAMPLE.COM",
                             NormalizedUserName = "DANIEL.ANDERSON@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAED7IDtNc/CUsaMlQR6LO9D9ZDpnBWzPCjnQZba41FTmZhA6QuHqK5LH0jo5aqGXM0g==",
                             PhoneNumberConfirmed = false,
-                            Role = 1,
                             SecurityStamp = "SEC-I001",
                             TwoFactorEnabled = false,
                             UserName = "daniel.anderson@example.com"
@@ -380,8 +452,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "SARAH.THOMAS@EXAMPLE.COM",
                             NormalizedUserName = "SARAH.THOMAS@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEO/PS3jw/slCfEIgRON2OWkQCC15pmT85TUIxs6qEf3StRjeFv2IkafMyJx5OB7u9A==",
                             PhoneNumberConfirmed = false,
-                            Role = 1,
                             SecurityStamp = "SEC-I002",
                             TwoFactorEnabled = false,
                             UserName = "sarah.thomas@example.com"
@@ -399,8 +471,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "MICHAEL.ROBINSON@EXAMPLE.COM",
                             NormalizedUserName = "MICHAEL.ROBINSON@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIW/Fit3KhQyK95h+Ql4hO2Dx1CbSYgk7wBMKVSF2AYD9pIk5xVM11uE2EpRSs71iQ==",
                             PhoneNumberConfirmed = false,
-                            Role = 1,
                             SecurityStamp = "SEC-I003",
                             TwoFactorEnabled = false,
                             UserName = "michael.robinson@example.com"
@@ -418,8 +490,8 @@ namespace Team5.Api.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ALEX.MORGAN@EXAMPLE.COM",
                             NormalizedUserName = "ALEX.MORGAN@EXAMPLE.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIxU8poWB16evbn2msINf7IOynL/8Vc35h1bUy+MOWCB8Ow3XCXeKro8veG6eRr5Yg==",
                             PhoneNumberConfirmed = false,
-                            Role = 2,
                             SecurityStamp = "SEC-A001",
                             TwoFactorEnabled = false,
                             UserName = "alex.morgan@example.com"
