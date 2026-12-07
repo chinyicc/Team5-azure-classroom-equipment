@@ -6,16 +6,16 @@ namespace Team5.Api.Exceptions
     public class ApiExceptionHandler : IExceptionHandler
     {
         private readonly IProblemDetailsService problemDetailsService;
-        private readonly IHostEnvironment environment;              // NEW
-        private readonly ILogger<ApiExceptionHandler> logger;       // NEW
+        private readonly IHostEnvironment environment;           
+        private readonly ILogger<ApiExceptionHandler> logger;    
 
         public ApiExceptionHandler(IProblemDetailsService problemDetailsService,
-                                   IHostEnvironment environment,                 // NEW
-                                   ILogger<ApiExceptionHandler> logger)          // NEW
+                                   IHostEnvironment environment,             
+                                   ILogger<ApiExceptionHandler> logger)         
         {
             this.problemDetailsService = problemDetailsService;
-            this.environment = environment;                          // NEW
-            this.logger = logger;                                    // NEW
+            this.environment = environment;                         
+            this.logger = logger;                                  
         }
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -29,9 +29,9 @@ namespace Team5.Api.Exceptions
                 _ => StatusCodes.Status500InternalServerError
             };
 
-            bool isServerError = statusCode == StatusCodes.Status500InternalServerError;   // NEW
+            bool isServerError = statusCode == StatusCodes.Status500InternalServerError;  
 
-            if (isServerError)                                                              // NEW
+            if (isServerError)                                                         
             {
                 logger.LogError(exception, "Unhandled exception on {Path}", httpContext.Request.Path);
             }
@@ -46,7 +46,6 @@ namespace Team5.Api.Exceptions
                 {
                     Status = statusCode,
                     Title = isServerError ? "An unexpected error occurred." : exception.Message,
-                    // NEW: full error text, only while developing
                     Detail = isServerError && environment.IsDevelopment() ? exception.ToString() : null
                 }
             });

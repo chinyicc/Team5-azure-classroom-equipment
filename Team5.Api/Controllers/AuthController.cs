@@ -26,7 +26,6 @@ namespace Team5.Api.Controllers
         {
             ApplicationUser? user = await userManager.FindByEmailAsync(dto.Email);
 
-            // Same message for "no such email" and "wrong password", so nobody can guess which emails exist.
             if (user == null || !user.IsActive)
             {
                 return Unauthorized("Invalid email or password.");
@@ -38,7 +37,6 @@ namespace Team5.Api.Controllers
                 return Unauthorized("Invalid email or password.");
             }
 
-            // The login cookie is now in the response. Send back who logged in.
             return Ok(await ToUserDto(user));
         }
 
@@ -51,7 +49,7 @@ namespace Team5.Api.Controllers
             return NoContent();
         }
 
-        // GET api/auth/me : who is logged in right now
+        // GET api/auth/me
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> Me()

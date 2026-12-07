@@ -9,7 +9,7 @@ namespace Team5.Api.Controllers
 {
     [ApiController]
     [Route("api/resources")]
-    [Authorize] // every endpoint needs a logged-in user; admin-only ones add Roles = "Admin"
+    [Authorize]
     public class ResourcesController : ControllerBase
     {
         private readonly ResourceService resourceService;
@@ -21,7 +21,7 @@ namespace Team5.Api.Controllers
             this.reservationService = reservationService;
         }
 
-        // ---------- Browse (all members) ----------
+        // ---------- Browse: all users ----------
 
         // GET api/resources
         [HttpGet]
@@ -51,7 +51,7 @@ namespace Team5.Api.Controllers
             return Ok(resourceService.GetResourcesByStatus(status).Select(r => r.ToDto()));
         }
 
-        // GET api/resources/capacity/30 : classrooms with at least 30 seats
+        // GET api/resources/capacity/30
         [HttpGet("capacity/{minCapacity:int}")]
         public ActionResult<IEnumerable<ResourceDto>> GetResourcesByCapacity(int minCapacity)
         {
@@ -71,7 +71,7 @@ namespace Team5.Api.Controllers
             return Ok(available);
         }
 
-        // ---------- Manage (admin only) ----------
+        // ---------- Manage: admin only ----------
 
         // POST api/resources
         [HttpPost]
@@ -81,7 +81,6 @@ namespace Team5.Api.Controllers
             var resource = dto.ToEntity();
             resourceService.CreateResource(resource);
 
-            // 201 Created + a Location header pointing to GET api/resources/{id}
             return CreatedAtAction(nameof(GetResourceById), new { id = resource.Id }, resource.ToDto());
         }
 
@@ -94,7 +93,7 @@ namespace Team5.Api.Controllers
             return Ok(resourceService.GetResourceById(id).ToDto());
         }
 
-        // PATCH api/resources/301/status   body: { "status": "Maintenance" }
+        // PATCH api/resources/301/status
         [HttpPatch("{id:int}/status")]
         [Authorize(Roles = "Admin")]
         public ActionResult<ResourceDto> ChangeStatus(int id, UpdateResourceStatusDto dto)
@@ -103,7 +102,7 @@ namespace Team5.Api.Controllers
             return Ok(resourceService.GetResourceById(id).ToDto());
         }
 
-        // DELETE api/resources/301 : refused (409) if the resource has reservations, to keep history
+        // DELETE api/resources/301
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
         public IActionResult DeleteResource(int id)

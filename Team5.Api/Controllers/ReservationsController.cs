@@ -19,15 +19,12 @@ namespace Team5.Api.Controllers
         {
             this.reservationService = reservationService;
         }
-
-        // Id of the logged-in user, read from the login cookie (never from the request body).
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        // Members may only touch their own reservations; admins may touch any.
         private bool CanAccess(Reservation reservation) =>
             reservation.UserId == CurrentUserId || User.IsInRole("Admin");
 
-        // ---------- Admin: oversee all reservations ----------
+        // ---------- Admin ----------
 
         // GET api/reservations
         [HttpGet]
@@ -37,8 +34,7 @@ namespace Team5.Api.Controllers
             return Ok(reservationService.GetReservations().Select(r => r.ToDto()));
         }
 
-        // POST api/reservations/5/complete : equipment returned / class finished
-        [HttpPost("{id:int}/complete")]
+        // POST api/reservations/5/complete
         [Authorize(Roles = "Admin")]
         public ActionResult<ReservationDto> CompleteReservation(int id)
         {
@@ -46,7 +42,7 @@ namespace Team5.Api.Controllers
             return Ok(reservationService.GetReservationByReservationId(id).ToDto());
         }
 
-        // ---------- Members: manage their own bookings ----------
+        // ---------- Users ----------
 
         // GET api/reservations/mine
         [HttpGet("mine")]
@@ -62,7 +58,7 @@ namespace Team5.Api.Controllers
             Reservation reservation = reservationService.GetReservationByReservationId(id);
             if (!CanAccess(reservation))
             {
-                return Forbid(); // 403: it exists, but it's someone else's
+                return Forbid();
             }
             return Ok(reservation.ToDto());
         }
@@ -77,7 +73,7 @@ namespace Team5.Api.Controllers
             return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, reservation.ToDto());
         }
 
-        // PUT api/reservations/5 : change resource or times
+        // PUT api/reservations/5
         [HttpPut("{id:int}")]
         public ActionResult<ReservationDto> UpdateReservation(int id, UpdateReservationDto dto)
         {
@@ -87,12 +83,11 @@ namespace Team5.Api.Controllers
                 return Forbid();
             }
 
-            // Keep the original owner, even when an admin edits it.
             reservationService.UpdateReservation(id, dto.ToEntity(existing.UserId));
             return Ok(reservationService.GetReservationByReservationId(id).ToDto());
         }
 
-        // POST api/reservations/5/cancel : status becomes Cancelled, the row is kept as history
+        // POST api/reservations/5/cancel
         [HttpPost("{id:int}/cancel")]
         public ActionResult<ReservationDto> CancelReservation(int id)
         {

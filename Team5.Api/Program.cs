@@ -18,7 +18,6 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Turns service exceptions into 400 / 404 / 409 responses (see Exceptions/ApiExceptionHandler.cs)
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
@@ -62,7 +61,6 @@ builder.Services.AddScoped<ReservationService>();
 
 var app = builder.Build();
 
-// Create/update the database and apply seed data on startup (LocalDB on Windows, SQL container in Docker).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
