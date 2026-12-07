@@ -31,7 +31,14 @@ namespace Team5.Api.Controllers
                 return Unauthorized("Invalid email or password.");
             }
 
-            var result = await signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: false);
+            var result = await signInManager.PasswordSignInAsync(user, dto.Password, isPersistent: false, lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests,
+                    "Too many failed attempts. Try again in 15 minutes.");
+            }
+
             if (!result.Succeeded)
             {
                 return Unauthorized("Invalid email or password.");
