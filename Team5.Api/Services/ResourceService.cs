@@ -93,6 +93,7 @@ namespace Team5.Api.Services
             existingResource.Description = resource.Description;
             existingResource.Type = resource.Type;
             existingResource.Capacity = resource.Capacity;
+            existingResource.Specifications = resource.Specifications;
 
             resourceRepository.UpdateResource(existingResource);
             resourceRepository.Save();
