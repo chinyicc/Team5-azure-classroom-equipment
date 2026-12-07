@@ -1,0 +1,104 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Team5.Api.DTOs;
+using Team5.Api.Mapper;
+using Team5.Api.Models;
+using Team5.Api.Services;
+
+namespace Team5.Api.Controllers
+{
+    [ApiController]
+    [Route("api/reservations")]
+    [Authorize]
+    public class ReservationsController : ControllerBase
+    {
+        private readonly ReservationService reservationService;
+
+        public ReservationsController(ReservationService reservationService)
+        {
+            this.reservationService = reservationService;
+        }
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        private bool CanAccess(Reservation reservation) =>
+            reservation.UserId == CurrentUserId || User.IsInRole("Admin");
+
+        // ---------- Admin ----------
+
+        // GET api/reservations
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public ActionResult<IEnumerable<ReservationDto>> GetReservations()
+        {
+            return Ok(reservationService.GetReservations().Select(r => r.ToDto()));
+        }
+
+        // POST api/reservations/5/complete
+        [Authorize(Roles = "Admin")]
+        public ActionResult<ReservationDto> CompleteReservation(int id)
+        {
+            reservationService.CompleteReservation(id);
+            return Ok(reservationService.GetReservationByReservationId(id).ToDto());
+        }
+
+        // ---------- Users ----------
+
+        // GET api/reservations/mine
+        [HttpGet("mine")]
+        public ActionResult<IEnumerable<ReservationDto>> GetMyReservations()
+        {
+            return Ok(reservationService.GetReservationByUserId(CurrentUserId).Select(r => r.ToDto()));
+        }
+
+        // GET api/reservations/5
+        [HttpGet("{id:int}")]
+        public ActionResult<ReservationDto> GetReservationById(int id)
+        {
+            Reservation reservation = reservationService.GetReservationByReservationId(id);
+            if (!CanAccess(reservation))
+            {
+                return Forbid();
+            }
+            return Ok(reservation.ToDto());
+        }
+
+        // POST api/reservations
+        [HttpPost]
+        public ActionResult<ReservationDto> CreateReservation(CreateReservationDto dto)
+        {
+            Reservation reservation = dto.ToEntity(CurrentUserId);
+            reservationService.CreateReservation(reservation); // validates + checks availability
+
+            return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, reservation.ToDto());
+        }
+
+        // PUT api/reservations/5
+        [HttpPut("{id:int}")]
+        public ActionResult<ReservationDto> UpdateReservation(int id, UpdateReservationDto dto)
+        {
+            Reservation existing = reservationService.GetReservationByReservationId(id);
+            if (!CanAccess(existing))
+            {
+                return Forbid();
+            }
+
+            reservationService.UpdateReservation(id, dto.ToEntity(existing.UserId));
+            return Ok(reservationService.GetReservationByReservationId(id).ToDto());
+        }
+
+        // POST api/reservations/5/cancel
+        [HttpPost("{id:int}/cancel")]
+        public ActionResult<ReservationDto> CancelReservation(int id)
+        {
+            Reservation existing = reservationService.GetReservationByReservationId(id);
+            if (!CanAccess(existing))
+            {
+                return Forbid();
+            }
+
+            reservationService.CancelReservation(id);
+            return Ok(reservationService.GetReservationByReservationId(id).ToDto());
+        }
+    }
+}
