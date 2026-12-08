@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -63,6 +64,12 @@ builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 //register services
 builder.Services.AddScoped<ResourceService>();
 builder.Services.AddScoped<ReservationService>();
+
+// Application Insights: only active when APPLICATIONINSIGHTS_CONNECTION_STRING is set (in Azure).
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry().UseAzureMonitor();
+}
 
 var app = builder.Build();
 
