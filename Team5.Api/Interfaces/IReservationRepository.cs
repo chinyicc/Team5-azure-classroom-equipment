@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Team5.Api.Models;
 
 namespace Team5.Api.Interfaces
@@ -17,5 +13,7 @@ namespace Team5.Api.Interfaces
         void DeleteReservation(int reservationId);
         void CancelReservation(int reservationId);
         void Save();
-        }
+
+        void RunInTransaction(Action work);
+    }
 }

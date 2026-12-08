@@ -1,4 +1,139 @@
+@using Team5.Mvc.Helpers
+@model IReadOnlyList<Team5.Mvc.Models.ReservationRowViewModel>
+
 @{
-    ViewData["Title"] = "Hello World";
+    ViewData["Title"] = "Manage reservations";
+
+    var search = ViewData["Search"] as string;
+    var selectedStatus = ViewData["Status"] as string;
+    var statuses = new[] { "Confirmed", "Completed", "Cancelled" };
 }
-<h1> Hello World! this is a test hihihihihi</h1>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="container admin-page">
+    <div class="page-heading">
+        <div>
+            <h1>Manage reservations</h1>
+            <p>Oversee every booking. Cancelled and completed reservations are kept as history. Times are in Toronto time.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string tempError)
+    {
+        <div class="alert alert-danger" role="alert">@tempError</div>
+    }
+    @if (ViewBag.ApiError is string apiError)
+    {
+        <div class="alert alert-danger" role="alert">@apiError</div>
+    }
+
+    <div class="summary-container">
+        <div class="summary-item">
+            <span class="summary-number">@(ViewData["ConfirmedCount"] ?? 0)</span>
+            <span class="summary-label">Confirmed</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-number">@(ViewData["CompletedCount"] ?? 0)</span>
+            <span class="summary-label">Completed</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-number">@(ViewData["CancelledCount"] ?? 0)</span>
+            <span class="summary-label">Cancelled</span>
+        </div>
+    </div>
+
+    <form asp-action="ReservationManagement" method="get" class="filter-container">
+        <input type="text" name="search" value="@search" placeholder="Resource, user ID or reservation ID"
+               class="form-control search-input" aria-label="Search reservations" />
+
+        <select name="status" class="form-select filter-select" aria-label="Status">
+            <option value="">All statuses</option>
+            @foreach (var status in statuses)
+            {
+                <option value="@status" selected="@(selectedStatus == status)">@status</option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="ReservationManagement" class="btn btn-outline-secondary">Clear</a>
+    </form>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Resource</th>
+                    <th scope="col">User</th>
+                    <th scope="col">When</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="empty-message">No reservations found.</td>
+                    </tr>
+                }
+                @foreach (var reservation in Model)
+                {
+                    var resourceName = reservation.ResourceName ?? $"Resource {reservation.ResourceId}";
+                    <tr>
+                        <td>@reservation.Id</td>
+                        <td>
+                            <span class="cell-strong">@resourceName</span>
+                            <span class="cell-muted">ID @reservation.ResourceId</span>
+                        </td>
+                        <td>@reservation.UserId</td>
+                        <td>
+                            @CampusTime.Format(reservation.StartTime)
+                            <span class="cell-muted">until @CampusTime.FormatTime(reservation.EndTime)</span>
+                        </td>
+                        <td>
+                            <span class="status-pill status-@reservation.Status.ToLowerInvariant()">@reservation.Status</span>
+                            @if (reservation.CancelledAt is DateTime cancelledAt)
+                            {
+                                <span class="cell-muted">on @CampusTime.Format(cancelledAt)</span>
+                            }
+                            else if (reservation.ReturnedAt is DateTime returnedAt)
+                            {
+                                <span class="cell-muted">returned @CampusTime.Format(returnedAt)</span>
+                            }
+                        </td>
+                        <td>
+                            @if (reservation.IsConfirmed)
+                            {
+                                <div class="admin-actions">
+                                    @if (reservation.HasStarted)
+                                    {
+                                        <form asp-action="CompleteReservation" asp-route-id="@reservation.Id" method="post">
+                                            <input type="hidden" name="search" value="@search" />
+                                            <input type="hidden" name="status" value="@selectedStatus" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Complete</button>
+                                        </form>
+                                    }
+                                    <form asp-action="CancelReservation" asp-route-id="@reservation.Id" method="post"
+                                          data-confirm="Cancel reservation @reservation.Id (@resourceName for @reservation.UserId)?"
+                                          onsubmit="return confirm(this.dataset.confirm);">
+                                        <input type="hidden" name="search" value="@search" />
+                                        <input type="hidden" name="status" value="@selectedStatus" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

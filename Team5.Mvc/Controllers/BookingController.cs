@@ -235,6 +235,51 @@ public class BookingController(IHttpClientFactory httpClientFactory) : Controlle
         return BackToBooking();
     }
 
+    // POST /Booking/Cancel/5 : a member cancels one of their own reservations.
+    // The API checks that the reservation belongs to this user (403 otherwise).
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id, CancellationToken cancellationToken)
+    {
+        using var client = await CreateApiClientAsync();
+
+        if (client is null)
+        {
+            return await SignInAgainAsync();
+        }
+
+        try
+        {
+            using var response = await client.PostAsync($"api/reservations/{id}/cancel", null, cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                return await SignInAgainAsync();
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["BookingSuccess"] = "Your reservation was cancelled.";
+            }
+            else
+            {
+                TempData["BookingError"] = response.StatusCode switch
+                {
+                    HttpStatusCode.Conflict => "This reservation can no longer be cancelled.",
+                    HttpStatusCode.Forbidden => "You can only cancel your own reservations.",
+                    HttpStatusCode.NotFound => "This reservation could not be found.",
+                    _ => "The reservation could not be cancelled."
+                };
+            }
+        }
+        catch (HttpRequestException)
+        {
+            TempData["BookingError"] = "Could not connect to the reservation API.";
+        }
+
+        return RedirectToAction(nameof(Mine));
+    }
+
     private async Task<HttpClient?> CreateApiClientAsync()
     {
         var apiCookie = await HttpContext.GetTokenAsync("CampusApiCookie");

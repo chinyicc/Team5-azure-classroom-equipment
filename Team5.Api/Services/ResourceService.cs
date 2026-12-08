@@ -42,9 +42,14 @@ namespace Team5.Api.Services
         public IEnumerable<Resource> GetResourcesByCapacity(int capacity)
         {
             return resourceRepository.GetResources()
-                .Where(r => r.Type == ResourceType.Classroom && r.Capacity >= capacity)
+                .Where(r => IsRoom(r.Type) && r.Capacity >= capacity)   // CHANGED: classrooms and simulation rooms
                 .ToList();
         }
+
+        // Classrooms and simulation rooms have seats; laptops, tablets and projectors don't.
+        private static bool IsRoom(ResourceType type) =>
+            type is ResourceType.Classroom or ResourceType.SimulationRoom;
+
         private void ValidateResource(Resource resource)
         {
             if (string.IsNullOrWhiteSpace(resource.Name))
@@ -57,11 +62,11 @@ namespace Team5.Api.Services
                 throw new ArgumentException("Resource description is required.");
             }
 
-            if (resource.Type == ResourceType.Classroom)
+            if (IsRoom(resource.Type))   // CHANGED: was resource.Type == ResourceType.Classroom
             {
                 if (resource.Capacity == null || resource.Capacity <= 0)
                 {
-                    throw new ArgumentException("A classroom must have a capacity greater than zero.");
+                    throw new ArgumentException("A room must have a capacity greater than zero.");
                 }
             }
             else

@@ -1,33 +1,33 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
 }
 
 :root {
@@ -116,4 +116,202 @@ header .navbar {
     --bs-btn-hover-border-color: #28577e;
     --bs-btn-disabled-bg: var(--campus-primary);
     --bs-btn-disabled-border-color: var(--campus-primary);
+}
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1rem 4rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: #fff;
+    border: 1px solid var(--campus-border);
+    border-radius: .75rem;
+    box-shadow: 0 .5rem 1.5rem rgb(36 54 75 / 8%);
+    overflow: hidden;
+}
+
+.auth-card-header {
+    background-color: var(--campus-section);
+    border-bottom: 1px solid var(--campus-border);
+    padding: 1.75rem 2rem 1.5rem;
+    text-align: center;
+}
+
+.auth-logo {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto .75rem;
+    display: grid;
+    place-items: center;
+    border-radius: .65rem;
+    background-color: var(--campus-primary);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+.auth-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: .35rem;
+}
+
+.auth-subtitle {
+    color: #5b6b7e;
+    font-size: .9rem;
+    margin: 0;
+}
+
+.auth-card-body {
+    padding: 1.75rem 2rem 2rem;
+}
+
+.auth-card .form-label {
+    color: var(--campus-heading);
+    font-weight: 600;
+    font-size: .875rem;
+}
+
+.auth-card .form-control {
+    padding: .6rem .75rem;
+}
+
+.auth-toggle {
+    border-color: var(--campus-border);
+    color: var(--campus-primary);
+    font-size: .875rem;
+}
+
+    .auth-toggle:hover {
+        background-color: var(--campus-section);
+        border-color: var(--campus-border);
+        color: var(--campus-primary);
+    }
+
+.auth-submit {
+    padding: .65rem;
+    font-weight: 600;
+}
+
+.auth-alert {
+    font-size: .9rem;
+    padding: .65rem .85rem;
+}
+
+    .auth-alert.validation-summary-valid {
+        display: none;
+    }
+
+    .auth-alert ul {
+        margin: 0;
+        padding-left: 0;
+        list-style: none;
+    }
+
+.auth-help {
+    margin: 1.25rem 0 0;
+    font-size: .8rem;
+    color: #5b6b7e;
+    text-align: center;
+}
+
+/* =========================================================
+   Campus theme (applies to every page)
+   ========================================================= */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--campus-heading);
+}
+
+.navbar-brand {
+    color: var(--campus-heading) !important;
+    font-weight: 700;
+}
+
+header .navbar.border-bottom {
+    border-bottom-color: var(--campus-border) !important;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--campus-primary);
+    --bs-btn-border-color: var(--campus-primary);
+    --bs-btn-hover-bg: #28577e;
+    --bs-btn-hover-border-color: #28577e;
+    --bs-btn-active-bg: #234d70;
+    --bs-btn-active-border-color: #234d70;
+    --bs-btn-disabled-bg: var(--campus-primary);
+    --bs-btn-disabled-border-color: var(--campus-primary);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--campus-primary);
+    --bs-btn-border-color: var(--campus-primary);
+    --bs-btn-hover-bg: var(--campus-primary);
+    --bs-btn-hover-border-color: var(--campus-primary);
+    --bs-btn-active-bg: #28577e;
+    --bs-btn-active-border-color: #28577e;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--campus-border);
+}
+
+    /* Focus ring in the campus blue instead of Bootstrap's default */
+    .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+        border-color: var(--campus-primary);
+        box-shadow: 0 0 0 0.2rem rgb(50 107 154 / 25%);
+    }
+
+.footer {
+    border-top-color: var(--campus-border) !important;
+}
+
+/* Signed-in user + sign out button in the navbar */
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.navbar-user-name {
+    color: var(--campus-heading);
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-available,
+.status-confirmed {
+    background-color: #e1f1e8;
+    color: #22693f;
+}
+
+.status-maintenance {
+    background-color: #fdf1dc;
+    color: #8a5a00;
+}
+
+.status-unavailable,
+.status-cancelled {
+    background-color: #fce8e8;
+    color: #a83232;
+}
+
+.status-completed {
+    background-color: var(--campus-section);
+    color: var(--campus-primary);
 }

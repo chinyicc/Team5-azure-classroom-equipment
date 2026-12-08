@@ -10,12 +10,19 @@ namespace Team5.Mvc.Controllers
     [AllowAnonymous]
     public class AccountController(IHttpClientFactory httpClientFactory) : Controller
     {
+        // GET /Booking/Login
         [HttpGet("/Booking/Login")]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
-            return View(new LoginViewModel());
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToLocal(returnUrl);
+            }
+
+            return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
 
+        // POST /Booking/Login
         [HttpPost("/Booking/Login")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(
@@ -31,7 +38,7 @@ namespace Team5.Mvc.Controllers
             {
                 using var client = httpClientFactory.CreateClient("CampusApi");
                 using var response = await client.PostAsJsonAsync(
-                    "api/auth/login", model, cancellationToken);
+                    "api/auth/login", new { model.Email, model.Password }, cancellationToken);
 
                 if (response.StatusCode == HttpStatusCode.Unauthorized)
                 {
@@ -41,13 +48,13 @@ namespace Team5.Mvc.Controllers
 
                 if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 {
-                    ModelState.AddModelError("", "Too many attempts. Try again in 15 minutes.");
+                    ModelState.AddModelError("", "Too many failed attempts. Your account is locked for 15 minutes.");
                     return View(model);
                 }
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    ModelState.AddModelError("", "Sign-in is temporarily unavailable.");
+                    ModelState.AddModelError("", "Sign-in is temporarily unavailable. Please try again later.");
                     return View(model);
                 }
 
@@ -67,10 +74,10 @@ namespace Team5.Mvc.Controllers
                 }
 
                 var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Name, user.FullName)
-            };
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.Id),
+                    new Claim(ClaimTypes.Name, user.FullName)
+                };
 
                 foreach (var role in user.Roles)
                 {
@@ -82,23 +89,70 @@ namespace Team5.Mvc.Controllers
 
                 properties.StoreTokens(new[]
                 {
-                new AuthenticationToken
-                {
-                    Name = "CampusApiCookie",
-                    Value = apiCookie.Split(';', 2)[0]
-                }
-            });
+                    new AuthenticationToken
+                    {
+                        Name = "CampusApiCookie",
+                        Value = apiCookie.Split(';', 2)[0]
+                    }
+                });
 
                 await HttpContext.SignInAsync(
                     "Cookies", new ClaimsPrincipal(identity), properties);
 
-                return RedirectToAction("Index", "Booking");
+                return RedirectToLocal(model.ReturnUrl);
             }
             catch (HttpRequestException)
             {
-                ModelState.AddModelError("", "Could not connect to the API.");
+                ModelState.AddModelError("", "Could not connect to the server. Please try again later.");
                 return View(model);
             }
+        }
+
+        // POST /Account/Logout
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+        {
+            var apiCookie = await HttpContext.GetTokenAsync("CampusApiCookie");
+
+            if (!string.IsNullOrEmpty(apiCookie))
+            {
+                try
+                {
+                    // End the API session too, so the API cookie can't be reused.
+                    using var client = httpClientFactory.CreateClient("CampusApi");
+                    using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/logout");
+                    request.Headers.Add("Cookie", apiCookie);
+                    using var _ = await client.SendAsync(request, cancellationToken);
+                }
+                catch (HttpRequestException)
+                {
+                    // API unreachable: still sign out of the website.
+                }
+            }
+
+            await HttpContext.SignOutAsync("Cookies");
+            TempData["SignedOut"] = "You have been signed out.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // GET /Account/AccessDenied : signed in, but the page needs another role (e.g. a student on an admin page)
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        // Only go back to pages on this website (blocks links like ?returnUrl=https://evil.example).
+        private IActionResult RedirectToLocal(string? returnUrl)
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction("Index", "Booking");
         }
 
         private sealed record ApiUser(string Id, string FullName, string[] Roles);

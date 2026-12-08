@@ -1,6 +1,3 @@
-using System.Data;
-using Microsoft.EntityFrameworkCore;
-using Team5.Api.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,20 +15,14 @@ namespace Team5.Api.Controllers
     {
         private readonly ReservationService reservationService;
 
-        private readonly ApplicationDbContext database;
-
-        public ReservationsController(ReservationService reservationService, ApplicationDbContext database)
+        public ReservationsController(ReservationService reservationService)
         {
             this.reservationService = reservationService;
-            this.database = database;
         }
-        private Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? BeginWrite() =>
-            database.Database.IsRelational()
-                ? database.Database.BeginTransaction(IsolationLevel.Serializable)
-                : null;
 
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+        // Members may only touch their own reservations; admins touch any.
         private bool CanAccess(Reservation reservation) =>
             reservation.UserId == CurrentUserId || User.IsInRole("Admin");
 
@@ -46,6 +37,7 @@ namespace Team5.Api.Controllers
         }
 
         // POST api/reservations/5/complete
+        [HttpPost("{id:int}/complete")]
         [Authorize(Roles = "Admin")]
         public ActionResult<ReservationDto> CompleteReservation(int id)
         {
@@ -79,13 +71,12 @@ namespace Team5.Api.Controllers
         public ActionResult<ReservationDto> CreateReservation(CreateReservationDto dto)
         {
             Reservation reservation = dto.ToEntity(CurrentUserId);
-            using var transaction = BeginWrite();
-            reservationService.CreateReservation(reservation);
-            transaction?.Commit();
+            reservationService.CreateReservationsInTransaction([reservation]);
 
             return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, reservation.ToDto());
         }
 
+        // POST api/reservations/batch : book several resources for the same time slot (all or nothing)
         [HttpPost("batch")]
         public ActionResult<IEnumerable<ReservationDto>> CreateBatch(CreateReservationBatchDto dto)
         {
@@ -94,30 +85,20 @@ namespace Team5.Api.Controllers
                 return BadRequest("Select valid resources.");
             }
 
-            if (!database.Database.IsRelational())
-            {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable,
-                    "Batch booking requires a database that supports transactions.");
-            }
-
-            using var transaction = BeginWrite();
-            var reservations = new List<Reservation>();
-
-            foreach (int resourceId in dto.ResourceIds.Distinct().OrderBy(id => id))
-            {
-                var reservation = new Reservation
+            List<Reservation> reservations = dto.ResourceIds
+                .Distinct()
+                .OrderBy(id => id)
+                .Select(resourceId => new Reservation
                 {
                     ResourceId = resourceId,
                     UserId = CurrentUserId,
                     StartTime = dto.StartTime!.Value.UtcDateTime,
                     EndTime = dto.EndTime!.Value.UtcDateTime
-                };
+                })
+                .ToList();
 
-                reservationService.CreateReservation(reservation);
-                reservations.Add(reservation);
-            }
+            reservationService.CreateReservationsInTransaction(reservations);
 
-            transaction?.Commit();
             return StatusCode(StatusCodes.Status201Created, reservations.Select(r => r.ToDto()).ToList());
         }
 
@@ -125,15 +106,13 @@ namespace Team5.Api.Controllers
         [HttpPut("{id:int}")]
         public ActionResult<ReservationDto> UpdateReservation(int id, UpdateReservationDto dto)
         {
-            using var transaction = BeginWrite();
             Reservation existing = reservationService.GetReservationByReservationId(id);
             if (!CanAccess(existing))
             {
                 return Forbid();
             }
 
-            reservationService.UpdateReservation(id, dto.ToEntity(existing.UserId));
-            transaction?.Commit();
+            reservationService.UpdateReservationInTransaction(id, dto.ToEntity(existing.UserId));
             return Ok(reservationService.GetReservationByReservationId(id).ToDto());
         }
 

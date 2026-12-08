@@ -1,0 +1,74 @@
+﻿@model Team5.Mvc.Models.ResourceFormViewModel
+
+@* Fields shared by Create and Edit resource *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="Type" class="form-label"></label>
+        <select asp-for="Type" class="form-select" id="resource-type">
+            <option value="">Select a type</option>
+            <option value="Classroom">Classroom</option>
+            <option value="SimulationRoom">Simulation room</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Projector">Projector</option>
+        </select>
+        <span asp-validation-for="Type" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Capacity" class="form-label">Capacity (seats)</label>
+        <input asp-for="Capacity" type="number" min="1" max="1000" class="form-control" id="resource-capacity" />
+        <div class="form-text" id="capacity-help">Rooms only. Leave empty for equipment.</div>
+        <span asp-validation-for="Capacity" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Specifications" class="form-label"></label>
+    <textarea asp-for="Specifications" class="form-control" rows="2"
+              placeholder="e.g. 16 GB RAM, HDMI, 64 GB storage"></textarea>
+    <span asp-validation-for="Specifications" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Status" class="form-label">Availability</label>
+    <select asp-for="Status" class="form-select">
+        <option value="Available">Available</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Unavailable">Unavailable</option>
+    </select>
+    <div class="form-text">Unavailable and Maintenance resources can't be booked. Existing reservations are kept.</div>
+</div>
+
+<script>
+    // Capacity only applies to rooms: disable (and clear) it for equipment.
+    (function () {
+        const type = document.getElementById('resource-type');
+        const capacity = document.getElementById('resource-capacity');
+        const rooms = ['Classroom', 'SimulationRoom'];
+
+        function update() {
+            const isRoom = rooms.includes(type.value);
+            capacity.disabled = !isRoom;
+            if (!isRoom) capacity.value = '';
+        }
+
+        type.addEventListener('change', update);
+        update();
+    })();
+</script>

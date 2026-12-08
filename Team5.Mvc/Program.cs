@@ -17,6 +17,7 @@ builder.Services.AddAuthentication("Cookies")
     .AddCookie("Cookies", options =>
     {
         options.LoginPath = "/Booking/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
     });
 var app = builder.Build();
 
