@@ -120,7 +120,6 @@ namespace Team5.Mvc.Controllers
             {
                 try
                 {
-                    // End the API session too, so the API cookie can't be reused.
                     using var client = httpClientFactory.CreateClient("CampusApi");
                     using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/logout");
                     request.Headers.Add("Cookie", apiCookie);
@@ -128,7 +127,6 @@ namespace Team5.Mvc.Controllers
                 }
                 catch (HttpRequestException)
                 {
-                    // API unreachable: still sign out of the website.
                 }
             }
 
@@ -137,14 +135,13 @@ namespace Team5.Mvc.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // GET /Account/AccessDenied : signed in, but the page needs another role (e.g. a student on an admin page)
+        // GET /Account/AccessDenied 
         [HttpGet]
         public IActionResult AccessDenied()
         {
             return View();
         }
 
-        // Only go back to pages on this website (blocks links like ?returnUrl=https://evil.example).
         private IActionResult RedirectToLocal(string? returnUrl)
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))

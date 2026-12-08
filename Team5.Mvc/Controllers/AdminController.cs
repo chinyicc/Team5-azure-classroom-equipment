@@ -151,7 +151,6 @@ public class AdminController(IHttpClientFactory httpClientFactory) : Controller
 
         try
         {
-            // 1. Name, description, type, capacity, specifications
             using var updateResponse = await client.PutAsJsonAsync($"api/resources/{id}", new
             {
                 resource.Name,
@@ -169,7 +168,6 @@ public class AdminController(IHttpClientFactory httpClientFactory) : Controller
                 return View(resource);
             }
 
-            // 2. Availability (has its own endpoint in the API)
             using var statusResponse = await client.PatchAsJsonAsync($"api/resources/{id}/status",
                 new { resource.Status }, _jsonOptions);
 

@@ -235,8 +235,7 @@ public class BookingController(IHttpClientFactory httpClientFactory) : Controlle
         return BackToBooking();
     }
 
-    // POST /Booking/Cancel/5 : a member cancels one of their own reservations.
-    // The API checks that the reservation belongs to this user (403 otherwise).
+    // POST /Booking/Cancel/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(int id, CancellationToken cancellationToken)

@@ -76,7 +76,7 @@ namespace Team5.Api.Controllers
             return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, reservation.ToDto());
         }
 
-        // POST api/reservations/batch : book several resources for the same time slot (all or nothing)
+        // POST api/reservations/batch
         [HttpPost("batch")]
         public ActionResult<IEnumerable<ReservationDto>> CreateBatch(CreateReservationBatchDto dto)
         {
