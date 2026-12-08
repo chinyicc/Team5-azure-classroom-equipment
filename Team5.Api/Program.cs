@@ -66,8 +66,10 @@ builder.Services.AddScoped<ReservationService>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// CHANGED: skip migrations when the integration tests run (they use an in-memory database).
+if (!app.Environment.IsEnvironment("Testing"))
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
 }
@@ -92,3 +94,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// test project start the API 
+public partial class Program { }

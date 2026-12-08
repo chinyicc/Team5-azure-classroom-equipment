@@ -24,7 +24,6 @@ namespace Team5.Api.DTOs
         [Required, MaxLength(500)]
         public string Description { get; set; } = string.Empty;
 
-        // missing Type returns 400
         [Required]
         public ResourceType? Type { get; set; }
    

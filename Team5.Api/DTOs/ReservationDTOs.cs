@@ -18,8 +18,6 @@ namespace Team5.Api.DTOs
     }
 
     // Body of POST /api/reservations.
-    // UserId taken from the logged-in user
-    // Status: service sets Confirmed).
     public class CreateReservationDto
     {
         [Range(1, int.MaxValue)]
