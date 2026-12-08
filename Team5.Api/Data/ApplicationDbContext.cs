@@ -68,8 +68,20 @@ namespace Team5.Api.Data
                 new Resource { Id = 401, Name = "Apple Tablet", Description = "Apple iPad 10th Generation, 64 GB", Capacity = null, Status = ResourceStatus.Unavailable, Type = ResourceType.Tablet, CreatedAt = new DateTime(2023, 2, 18) },
                 new Resource { Id = 402, Name = "Samsung Tablet", Description = "Samsung Galaxy Tab S9, 128 GB", Capacity = null, Status = ResourceStatus.Available, Type = ResourceType.Tablet, CreatedAt = new DateTime(2024, 4, 9) },
                 new Resource { Id = 403, Name = "Lenovo Tablet", Description = "Lenovo Tab M10, 64 GB", Capacity = null, Status = ResourceStatus.Available, Type = ResourceType.Tablet, CreatedAt = new DateTime(2022, 7, 30) },
-                new Resource { Id = 404, Name = "Apple iPad Air", Description = "Apple iPad Air 5th Generation, 64 GB", Capacity = null, Status = ResourceStatus.Maintenance, Type = ResourceType.Tablet, CreatedAt = new DateTime(2023, 6, 14) }
-             );
+                new Resource { Id = 404, Name = "Apple iPad Air", Description = "Apple iPad Air 5th Generation, 64 GB", Capacity = null, Status = ResourceStatus.Maintenance, Type = ResourceType.Tablet, CreatedAt = new DateTime(2023, 6, 14) },
+
+                //simulation rooms 
+                new Resource
+                {
+                    Id = 501,
+                    Name = "Simulation Room A",
+                    Description = "Floor 2, Simulation room B-220",
+                    Type = ResourceType.SimulationRoom,
+                    Capacity = 12,
+                    Status = ResourceStatus.Available,
+                    CreatedAt = new DateTime(2026, 9, 1)
+                }
+            );
 
             // Seed Identity roles
             modelBuilder.Entity<IdentityRole>().HasData(

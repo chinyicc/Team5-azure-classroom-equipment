@@ -1,4 +1,4 @@
-﻿using Team5.Api.Enums;
+using Team5.Api.Enums;
 using Team5.Api.Interfaces;
 using Team5.Api.Models;
 
@@ -6,6 +6,9 @@ namespace Team5.Api.Services
 {
     public class ReservationService
     {
+        private static readonly TimeZoneInfo CampusTimeZone =
+            TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
         private readonly IReservationRepository reservationRepository;
         private readonly IResourceRepository resourceRepository;
 
@@ -74,8 +77,19 @@ namespace Team5.Api.Services
 
             if (reservation.EndTime <= reservation.StartTime)
             {
+                throw new ArgumentException("End time must be after start time.");
+            }
+
+            var start = TimeZoneInfo.ConvertTimeFromUtc(reservation.StartTime, CampusTimeZone);
+            var end = TimeZoneInfo.ConvertTimeFromUtc(reservation.EndTime, CampusTimeZone);
+
+            if (start.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ||
+                start.Date != end.Date ||
+                start.TimeOfDay < TimeSpan.FromHours(8) ||
+                end.TimeOfDay > TimeSpan.FromHours(18))
+            {
                 throw new ArgumentException(
-                    "End time must be after start time.");
+                    "Reservations must be on a weekday from 8:00 a.m. to 6:00 p.m. Toronto time.");
             }
         }
 

@@ -29,3 +29,91 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+:root {
+    --campus-nav: #c8ddf2;
+    --campus-background: #f4f8fc;
+    --campus-section: #e4eff9;
+    --campus-primary: #326b9a;
+    --campus-heading: #24364b;
+    --campus-border: #d4e0ec;
+}
+
+body {
+    background-color: var(--campus-background);
+}
+
+header .navbar {
+    background-color: var(--campus-nav);
+}
+
+.booking-page {
+    color: var(--campus-heading);
+}
+
+    .booking-page h1 {
+        font-weight: 700;
+        margin-bottom: .5rem;
+    }
+
+    .booking-page h2 {
+        font-weight: 650;
+    }
+
+    .booking-filters,
+    .booking-page .table-responsive,
+    .booking-page .card {
+        background-color: white;
+        border: 1px solid var(--campus-border);
+        border-radius: .65rem;
+    }
+
+.booking-filters {
+    margin-inline: 0;
+    padding: .75rem 1rem 1rem;
+}
+
+.booking-page .form-label {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.booking-page .form-control,
+.booking-page .form-select {
+    border-color: var(--campus-border);
+}
+
+.booking-page .table {
+    --bs-table-color: var(--campus-heading);
+    --bs-table-striped-bg: var(--campus-background);
+    margin-bottom: 0;
+}
+
+    .booking-page .table thead th {
+        background-color: var(--campus-section);
+        font-size: .875rem;
+    }
+
+.booking-page .table-primary {
+    --bs-table-bg: var(--campus-section);
+    --bs-table-striped-bg: var(--campus-section);
+    --bs-table-color: var(--campus-heading);
+}
+
+.booking-page .card {
+    padding: 1.125rem;
+    box-shadow: 0 .25rem 1rem rgb(36 54 75 / 7%);
+}
+
+    .booking-page .card .bg-light {
+        background-color: var(--campus-section) !important;
+    }
+
+.booking-page .btn-primary {
+    --bs-btn-bg: var(--campus-primary);
+    --bs-btn-border-color: var(--campus-primary);
+    --bs-btn-hover-bg: #28577e;
+    --bs-btn-hover-border-color: #28577e;
+    --bs-btn-disabled-bg: var(--campus-primary);
+    --bs-btn-disabled-border-color: var(--campus-primary);
+}

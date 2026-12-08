@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using Team5.Api.Enums;
 using Team5.Api.Interfaces;
 using Team5.Api.Models;
@@ -258,7 +258,7 @@ namespace Team5.Api.Tests.Services
         public void CreateReservation_ValidReservation_CreatesAndSaves()
         {
             // Arrange
-            DateTime startTime = DateTime.UtcNow.AddDays(1);
+            DateTime startTime = Integration.TestHelpers.Slot(1, 10, 2).Start.UtcDateTime;
 
             var resource = new Resource
             {

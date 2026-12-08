@@ -1,53 +1,18 @@
-
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Json;
+using System.Net;
 using System.Text.Json;
 using Team5.Mvc.Models;
 
 namespace Team5.Mvc.Controllers;
 
-public class AdminController : Controller
+[Authorize(Roles = "Admin")]
+public class AdminController(IHttpClientFactory httpClientFactory) : Controller
 {
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly IConfiguration _configuration;
-
     private readonly JsonSerializerOptions _jsonOptions =
         new(JsonSerializerDefaults.Web);
 
-    public AdminController(
-        IHttpClientFactory httpClientFactory,
-        IConfiguration configuration)
-    {
-        _httpClientFactory = httpClientFactory;
-        _configuration = configuration;
-    }
-
-    private HttpClient CreateApiClient()
-    {
-        var client = _httpClientFactory.CreateClient();
-
-        var apiBaseUrl = _configuration["ApiBaseUrl"];
-
-        if (string.IsNullOrWhiteSpace(apiBaseUrl))
-        {
-            throw new InvalidOperationException("API URL is not configured.");
-        }
-
-        client.BaseAddress = new Uri(apiBaseUrl);
-
-        return client;
-    }
-
-    private async Task<string> GetApiError(HttpResponseMessage response)
-    {
-        var message = await response.Content.ReadAsStringAsync();
-
-        return string.IsNullOrWhiteSpace(message)
-            ? $"API error: {(int)response.StatusCode}"
-            : message;
-    }
-
-    // READ: Get all resources
     [HttpGet]
     public async Task<IActionResult> ResourceManagement(
         string? search,
@@ -58,9 +23,8 @@ public class AdminController : Controller
 
         try
         {
-            var client = CreateApiClient();
-
-            var response = await client.GetAsync("api/resources");
+            using var client = await CreateApiClientAsync();
+            using var response = await client.GetAsync("api/resources");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -69,27 +33,26 @@ public class AdminController : Controller
             }
 
             resources = await response.Content
-                .ReadFromJsonAsync<List<ResourceViewModel>>(_jsonOptions)
-                ?? new List<ResourceViewModel>();
+                .ReadFromJsonAsync<List<ResourceViewModel>>(_jsonOptions) ?? [];
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                resources = resources.Where(r =>
-                    r.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                    r.Id.ToString().Contains(search)).ToList();
+                resources = resources.Where(resource =>
+                    resource.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    resource.Id.ToString().Contains(search)).ToList();
             }
 
             if (!string.IsNullOrWhiteSpace(type))
             {
-                resources = resources.Where(r =>
-                    r.Type.Equals(type, StringComparison.OrdinalIgnoreCase))
+                resources = resources.Where(resource =>
+                    string.Equals(resource.Type, type, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
 
             if (!string.IsNullOrWhiteSpace(status))
             {
-                resources = resources.Where(r =>
-                    r.Status.Equals(status, StringComparison.OrdinalIgnoreCase))
+                resources = resources.Where(resource =>
+                    string.Equals(resource.Status, status, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
         }
@@ -97,21 +60,44 @@ public class AdminController : Controller
         {
             ViewBag.ApiError = "Could not connect to the API.";
         }
-        catch (InvalidOperationException ex)
-        {
-            ViewBag.ApiError = ex.Message;
-        }
 
         return View(resources);
     }
 
-    // READ: Get one resource for editing
+    [HttpGet]
+    public IActionResult CreateResource()
+    {
+        return View(new ResourceFormViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateResource(ResourceFormViewModel resource)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(resource);
+        }
+
+        using var client = await CreateApiClientAsync();
+        using var response = await client.PostAsJsonAsync(
+            "api/resources", resource, _jsonOptions);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            ModelState.AddModelError(string.Empty, await GetApiError(response));
+            return View(resource);
+        }
+
+        TempData["Success"] = "Resource created successfully.";
+        return RedirectToAction(nameof(ResourceManagement));
+    }
+
     [HttpGet]
     public async Task<IActionResult> EditResource(int id)
     {
-        var client = CreateApiClient();
-
-        var response = await client.GetAsync($"api/resources/{id}");
+        using var client = await CreateApiClientAsync();
+        using var response = await client.GetAsync($"api/resources/{id}");
 
         if (!response.IsSuccessStatusCode)
         {
@@ -122,7 +108,7 @@ public class AdminController : Controller
         var resource = await response.Content
             .ReadFromJsonAsync<ResourceFormViewModel>(_jsonOptions);
 
-        if (resource == null)
+        if (resource is null)
         {
             return NotFound();
         }
@@ -130,46 +116,6 @@ public class AdminController : Controller
         return View(resource);
     }
 
-    // CREATE: Display form
-    [HttpGet]
-    public IActionResult CreateResource()
-    {
-        return View(new ResourceFormViewModel());
-    }
-
-    // CREATE: Send POST request
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateResource(
-        ResourceFormViewModel resource)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(resource);
-        }
-
-        var client = CreateApiClient();
-
-        var response = await client.PostAsJsonAsync(
-            "api/resources",
-            resource,
-            _jsonOptions);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            ModelState.AddModelError(
-                string.Empty,
-                await GetApiError(response));
-
-            return View(resource);
-        }
-
-        TempData["Success"] = "Resource created successfully.";
-
-        return RedirectToAction(nameof(ResourceManagement));
-    }
-
-    // UPDATE: Send PUT request
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditResource(
@@ -181,8 +127,6 @@ public class AdminController : Controller
             return View(resource);
         }
 
-        var client = CreateApiClient();
-
         var updateData = new
         {
             resource.Name,
@@ -192,33 +136,26 @@ public class AdminController : Controller
             resource.Specifications
         };
 
-        var response = await client.PutAsJsonAsync(
-            $"api/resources/{id}",
-            updateData,
-            _jsonOptions);
+        using var client = await CreateApiClientAsync();
+        using var response = await client.PutAsJsonAsync(
+            $"api/resources/{id}", updateData, _jsonOptions);
 
         if (!response.IsSuccessStatusCode)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                await GetApiError(response));
-
+            ModelState.AddModelError(string.Empty, await GetApiError(response));
             return View(resource);
         }
 
         TempData["Success"] = "Resource updated successfully.";
-
         return RedirectToAction(nameof(ResourceManagement));
     }
 
-    // DELETE: Send DELETE request
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteResource(int id)
     {
-        var client = CreateApiClient();
-
-        var response = await client.DeleteAsync($"api/resources/{id}");
+        using var client = await CreateApiClientAsync();
+        using var response = await client.DeleteAsync($"api/resources/{id}");
 
         if (!response.IsSuccessStatusCode)
         {
@@ -231,8 +168,63 @@ public class AdminController : Controller
 
         return RedirectToAction(nameof(ResourceManagement));
     }
-    public IActionResult ReservationManagement()
-  {
-      return View();
-  }
+
+    [HttpGet]
+    public async Task<IActionResult> ReservationManagement(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var client = await CreateApiClientAsync();
+            using var response = await client.GetAsync(
+                "api/reservations", cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await HttpContext.SignOutAsync("Cookies");
+                return Challenge();
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                var reservations = await response.Content
+                    .ReadFromJsonAsync<List<ReservationRowViewModel>>(
+                        _jsonOptions, cancellationToken) ?? [];
+
+                return View(reservations
+                    .OrderByDescending(reservation => reservation.StartTime)
+                    .ToList());
+            }
+
+            ViewData["ReservationError"] = "The reservation list could not be loaded.";
+        }
+        catch (HttpRequestException)
+        {
+            ViewData["ReservationError"] = "Could not connect to the reservation API.";
+        }
+
+        return View(new List<ReservationRowViewModel>());
+    }
+
+    private async Task<HttpClient> CreateApiClientAsync()
+    {
+        var apiCookie = await HttpContext.GetTokenAsync("CampusApiCookie");
+        var client = httpClientFactory.CreateClient("CampusApi");
+
+        if (!string.IsNullOrEmpty(apiCookie))
+        {
+            client.DefaultRequestHeaders.Add("Cookie", apiCookie);
+        }
+
+        return client;
+    }
+
+    private static async Task<string> GetApiError(HttpResponseMessage response)
+    {
+        var message = await response.Content.ReadAsStringAsync();
+
+        return string.IsNullOrWhiteSpace(message)
+            ? $"API error: {(int)response.StatusCode}"
+            : message;
+    }
 }
