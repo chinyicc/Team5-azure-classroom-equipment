@@ -11,7 +11,7 @@ namespace Team5.Api.Tests.Services
         private readonly Mock<IReservationRepository> reservationRepository = new();
         private readonly Mock<IResourceRepository> resourceRepository = new();
         private readonly ReservationService reservationService;
-        private readonly DateTime day = DateTime.UtcNow.Date.AddDays(1);
+        private readonly DateTime day = Integration.TestHelpers.Slot(1, 0, 1).Start.UtcDateTime;
 
         public ReservationConflictTest()
         {

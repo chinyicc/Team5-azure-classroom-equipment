@@ -1,0 +1,59 @@
+@model IReadOnlyList<Team5.Mvc.Models.ReservationRowViewModel>
+
+@{
+    ViewData["Title"] = "My reservations";
+    var campusTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+    string CampusTime(DateTime time)
+    {
+        var utc = DateTime.SpecifyKind(time, DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, campusTimeZone).ToString("MMM d, yyyy h:mm tt");
+    }
+}
+
+<div class="container py-4 booking-page">
+    <h1 class="h3">My reservations</h1>
+    <p class="text-muted">Times are shown in Toronto time.</p>
+
+    @if (TempData["BookingSuccess"] is string success)
+    {
+        <p class="alert alert-success" role="status">@success</p>
+    }
+
+    @if (ViewData["ReservationError"] is string error)
+    {
+        <p class="alert alert-danger" role="alert">@error</p>
+        <a class="btn btn-outline-primary" asp-action="Mine">Try again</a>
+    }
+    else if (Model.Count == 0)
+    {
+        <p>You don’t have any reservations yet.</p>
+        <a class="btn btn-primary" asp-action="Index">Reserve a resource</a>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Resource</th>
+                        <th scope="col">Start</th>
+                        <th scope="col">End</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reservation in Model)
+                    {
+                        <tr>
+                            <th scope="row">@(reservation.ResourceName ?? $"Resource {reservation.ResourceId}")</th>
+                            <td>@CampusTime(reservation.StartTime)</td>
+                            <td>@CampusTime(reservation.EndTime)</td>
+                            <td>@reservation.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,166 @@
+@model Team5.Mvc.Models.BookingPageViewModel
+
+@{
+    ViewData["Title"] = "Reserve a resource";
+
+    var resourceTypes = new[] { "Classroom", "SimulationRoom", "Laptop", "Tablet", "Projector" };
+    var resourceStatuses = new[] { "Available", "Unavailable", "Maintenance" };
+
+    var campusTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+    var campusToday = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, campusTimeZone)
+        .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="container py-4 booking-page">
+    <h1 class="h3">Reserve a resource</h1>
+    <p class="text-muted">
+        Choose an available classroom or device, then enter your reservation details.
+    </p>
+
+    <form asp-action="Index" method="get"
+          class="row g-2 align-items-end mb-4 booking-filters">
+        <div class="col-md">
+            <label asp-for="Search" class="form-label"></label>
+            <input asp-for="Search" class="form-control"
+                   placeholder="Resource name or ID" />
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="Type" class="form-label">Resource type</label>
+            <select asp-for="Type" class="form-select">
+                <option value="">All types</option>
+                @foreach (var type in resourceTypes)
+                {
+                    <option value="@type">@(type == "SimulationRoom" ? "Simulation room" : type)</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var status in resourceStatuses)
+                {
+                    <option value="@status">@status</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <section class="col-lg-9" aria-labelledby="resources-heading">
+            <h2 id="resources-heading" class="h5">Resources</h2>
+
+            @if (ViewData["ResourceError"] is string error)
+            {
+                <p class="alert alert-danger" role="alert">@error</p>
+            }
+            else if (Model.Resources.Count == 0)
+            {
+                <p>No resources match your filters.</p>
+            }
+            else
+            {
+                <p class="small text-muted">
+                    @Model.Resources.Count @(Model.Resources.Count == 1 ? "result" : "results")
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Resource</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Details</th>
+                                <th scope="col">Seats</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Include</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var resource in Model.Resources)
+                            {
+                                var isSelected = resource.Id == Model.ResourceId;
+                                var isAvailable = string.Equals(
+                                    resource.Status, "Available", StringComparison.OrdinalIgnoreCase);
+
+                                <tr class="@(isSelected ? "table-primary" : null)">
+                                    <th scope="row">
+                                        @resource.Name
+                                        <small class="d-block text-muted">ID @resource.Id</small>
+                                    </th>
+                                    <td>@(resource.Type == "SimulationRoom" ? "Simulation room" : resource.Type)</td>
+                                    <td>@(resource.Specifications ?? resource.Description)</td>
+                                    <td>@(resource.Capacity?.ToString() ?? "N/A")</td>
+                                    <td>@resource.Status</td>
+                                    <td>
+                                        @if (isAvailable)
+                                        {
+                                            <input type="checkbox"
+                                                   class="form-check-input"
+                                                   name="ResourceIds"
+                                                   value="@resource.Id"
+                                                   checked="@isSelected"
+                                                   form="reservation-form"
+                                                   aria-label="Include @resource.Name in the reservation" />
+                                        }
+                                        else
+                                        {
+                                            <span aria-label="Selection unavailable">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section id="reservation-details" class="col-lg-3">
+            <div class="card card-body">
+                <h2 class="h5">Reservation details</h2>
+                <p class="small text-muted">
+                    Choose resources from the table. Use All types to book rooms and equipment together.
+                    Reservations are Monday through Friday, 8:00 a.m. to 6:00 p.m. Toronto time.
+                </p>
+
+                @if (TempData["BookingSuccess"] is string success)
+                {
+                    <p class="alert alert-success" role="status">@success</p>
+                }
+                @if (TempData["BookingError"] is string errorMessage)
+                {
+                    <p class="alert alert-danger" role="alert">@errorMessage</p>
+                }
+
+                <form id="reservation-form" asp-action="Reserve" method="post">
+                    <input asp-for="Search" type="hidden" />
+                    <input asp-for="Type" type="hidden" />
+                    <input asp-for="Status" type="hidden" />
+
+                    <div class="mb-3">
+                        <label asp-for="Date" class="form-label"></label>
+                        <input asp-for="Date" type="date" class="form-control" min="@campusToday" required />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="StartTime" class="form-label">Start time</label>
+                        <input asp-for="StartTime" type="time" class="form-control" min="08:00" max="18:00" required />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="EndTime" class="form-label">End time</label>
+                        <input asp-for="EndTime" type="time" class="form-control" min="08:00" max="18:00" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Reserve selected resources</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>

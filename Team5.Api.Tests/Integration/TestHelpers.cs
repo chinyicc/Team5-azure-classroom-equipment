@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -27,7 +27,15 @@ namespace Team5.Api.Tests.Integration
 
         public static (DateTimeOffset Start, DateTimeOffset End) Slot(int daysFromNow, int startHour, int hours)
         {
-            var start = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(daysFromNow).AddHours(startHour), TimeSpan.Zero);
+            var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+            var date = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone).Date.AddDays(daysFromNow);
+            while (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                date = date.AddDays(1);
+            }
+
+            var localStart = date.AddHours(startHour);
+            var start = new DateTimeOffset(localStart, zone.GetUtcOffset(localStart)).ToUniversalTime();
             return (start, start.AddHours(hours));
         }
 

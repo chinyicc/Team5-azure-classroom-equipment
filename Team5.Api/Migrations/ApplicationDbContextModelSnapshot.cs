@@ -1022,6 +1022,17 @@ namespace Team5.Api.Migrations
                             Name = "Apple iPad Air",
                             Status = 2,
                             Type = 3
+                        },
+                        new
+                        {
+                            Id = 501,
+                            Capacity = 12,
+                            CreatedAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Floor 2, Simulation room B-220",
+                            IsDeleted = false,
+                            Name = "Simulation Room A",
+                            Status = 0,
+                            Type = 1
                         });
                 });
 

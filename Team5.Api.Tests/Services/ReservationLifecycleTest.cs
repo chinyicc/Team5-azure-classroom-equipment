@@ -22,7 +22,7 @@ namespace Team5.Api.Tests.Services
         [InlineData(ReservationStatus.Completed)]
         public void UpdateReservation_NotConfirmed_ThrowsAndDoesNotSave(ReservationStatus status)
         {
-            DateTime start = DateTime.UtcNow.Date.AddDays(2).AddHours(10);
+            DateTime start = Integration.TestHelpers.Slot(2, 10, 2).Start.UtcDateTime;
             reservationRepository.Setup(r => r.GetReservationByReservationId(1))
                 .Returns(new Reservation { Id = 1, ResourceId = 101, UserId = "S001", Status = status, StartTime = start, EndTime = start.AddHours(2) });
 
