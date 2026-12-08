@@ -7,7 +7,6 @@ namespace Team5.Api.Mapper
     {
 
         //Resources
-
         public static ResourceDto ToDto(this Resource resource) => new ResourceDto
         {
             Id = resource.Id,
@@ -39,7 +38,6 @@ namespace Team5.Api.Mapper
         };
 
         //Reservations
-
         public static ReservationDto ToDto(this Reservation reservation) => new ReservationDto
         {
             Id = reservation.Id,
