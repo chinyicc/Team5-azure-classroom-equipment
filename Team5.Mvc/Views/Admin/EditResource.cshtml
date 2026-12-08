@@ -1,150 +1,33 @@
-
 @model Team5.Mvc.Models.ResourceFormViewModel
 
 @{
-    ViewData["Title"] = "Edit Resource";
+    ViewData["Title"] = "Edit resource";
 }
 
-<h1>Edit Resource</h1>
-<style>
-    .resource-form-page {
-        min-height: 100vh;
-        padding: 36px 6%;
-        background-color: #f4f8fc;
-        color: #24364b;
-        font-family: Arial, Helvetica, sans-serif;
-        box-sizing: border-box;
-    }
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
 
-    .form-container {
-        max-width: 750px;
-        margin: 0 auto;
-        padding: 30px;
-        background-color: white;
-        border: 1px solid #d4e0ec;
-        border-radius: 10px;
-    }
-
-    .form-container h1 {
-        margin-bottom: 25px;
-        color: #24364b;
-        font-size: 28px;
-    }
-
-    .form-group {
-        margin-bottom: 20px;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 600;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 11px 12px;
-        border: 1px solid #d4e0ec;
-        border-radius: 6px;
-        background-color: #fff;
-        color: #24364b;
-        box-sizing: border-box;
-        font-size: 14px;
-    }
-
-    .form-control:focus {
-        outline: none;
-        border-color: #326b9a;
-        box-shadow: 0 0 0 2px rgba(50, 107, 154, 0.15);
-    }
-
-    textarea.form-control {
-        min-height: 110px;
-        resize: vertical;
-    }
-
-    .text-danger {
-        display: block;
-        margin-top: 5px;
-        font-size: 13px;
-    }
-
-    .form-actions {
-        display: flex;
-        gap: 12px;
-        margin-top: 25px;
-    }
-
-    .btn-save {
-        padding: 11px 22px;
-        background-color: #326b9a;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        text-decoration: none;
-        font-size: 14px;
-    }
-
-    .btn-save:hover {
-        background-color: #24577f;
-        color: white;
-    }
-
-    .btn-cancel {
-        padding: 11px 22px;
-        background-color: #e4eff9;
-        color: #24364b;
-        border-radius: 6px;
-        text-decoration: none;
-        font-size: 14px;
-    }
-
-    .btn-cancel:hover {
-        background-color: #d4e5f5;
-        color: #24364b;
-    }
-</style>
-
-<form asp-action="EditResource" asp-route-id="@Model.Id" method="post">
-    @Html.AntiForgeryToken()
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="container admin-page">
+    <div class="page-heading">
+        <div>
+            <h1>Edit resource</h1>
+            <p>Resource ID @Model.Id</p>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Description"></label>
-        <textarea asp-for="Description" class="form-control"></textarea>
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
+    <div class="form-card">
+        <form asp-action="EditResource" asp-route-id="@Model.Id" method="post">
+            <partial name="_ResourceFormFields" model="Model" />
 
-    <div class="mb-3">
-        <label asp-for="Type"></label>
-        <select asp-for="Type" class="form-select">
-            <option value="Classroom">Classroom</option>
-            <option value="SimulationRoom">Simulation Room</option>
-            <option value="Laptop">Laptop</option>
-            <option value="Tablet">Tablet</option>
-            <option value="Projector">Projector</option>
-        </select>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a asp-action="ResourceManagement" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label asp-for="Capacity"></label>
-        <input asp-for="Capacity" type="number" class="form-control" />
-        <span asp-validation-for="Capacity" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Specifications"></label>
-        <textarea asp-for="Specifications" class="form-control"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save Changes</button>
-    <a asp-action="ResourceManagement" class="btn btn-secondary">Cancel</a>
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

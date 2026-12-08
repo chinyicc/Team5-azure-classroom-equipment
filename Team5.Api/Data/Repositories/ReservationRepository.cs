@@ -3,6 +3,7 @@ using Team5.Api.Enums;
 using Team5.Api.Exceptions;
 using Team5.Api.Interfaces;
 using Team5.Api.Models;
+using System.Data;
 
 namespace Team5.Api.Data.Repositories
 {
@@ -66,6 +67,19 @@ namespace Team5.Api.Data.Repositories
         public void Save()
         {
             context.SaveChanges();
+        }
+
+        public void RunInTransaction(Action work)
+        {
+            if (!context.Database.IsRelational())
+            {
+                work();
+                return;
+            }
+
+            using var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable);
+            work();
+            transaction.Commit();
         }
 
         private bool disposed = false;

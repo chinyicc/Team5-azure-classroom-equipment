@@ -1,356 +1,125 @@
-@model IEnumerable<Team5.Mvc.Models.ResourceViewModel>
+@model IReadOnlyList<Team5.Mvc.Models.ResourceViewModel>
 
 @{
-  ViewData["Title"] = "Manage Resources";
+    ViewData["Title"] = "Manage resources";
 
-  var resources = Model ?? Enumerable.Empty<Team5.Mvc.Models.ResourceViewModel>();
+    var search = Context.Request.Query["search"].ToString();
+    var selectedType = Context.Request.Query["type"].ToString();
+    var selectedStatus = Context.Request.Query["status"].ToString();
 
-  var totalResources = resources.Count();
-  var availableResources = resources.Count(r =>
-      r.Status.ToString().Equals("Available", StringComparison.OrdinalIgnoreCase));
-  var unavailableResources = totalResources - availableResources;
+    var types = new[] { ("Classroom", "Classroom"), ("SimulationRoom", "Simulation room"), ("Laptop", "Laptop"), ("Tablet", "Tablet"), ("Projector", "Projector") };
+    var statuses = new[] { "Available", "Maintenance", "Unavailable" };
 
-  var search = Context.Request.Query["search"].ToString();
-  var selectedType = Context.Request.Query["type"].ToString();
-  var selectedStatus = Context.Request.Query["status"].ToString();
+    string TypeLabel(string type) => type == "SimulationRoom" ? "Simulation room" : type;
 }
 
-<div class="admin-page">
-  <style>
-    .admin-page {
-      min-height: 100vh;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 36px 6%;
-      background-color: #f4f8fc;
-      color: #24364b;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
 
-    .page-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-      gap: 20px;
-    }
-
-    .page-heading h1 {
-      font-size: 28px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .page-heading p {
-      color: #64758a;
-      margin: 0;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      display: inline-block;
-      padding: 11px 18px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      text-align: center;
-    }
-
-    .btn-primary {
-      background-color: #326b9a;
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: #24547d;
-      color: white;
-    }
-
-    .btn-secondary {
-      background-color: #e4eff9;
-      color: #326b9a;
-    }
-
-    .btn-secondary:hover {
-      background-color: #d4e5f5;
-    }
-
-    .summary-container {
-      display: flex;
-      background-color: #e4eff9;
-      border: 1px solid #d4e0ec;
-      border-radius: 8px;
-      padding: 22px 28px;
-      margin-bottom: 25px;
-      gap: 70px;
-    }
-
-    .summary-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .summary-number {
-      font-size: 25px;
-      font-weight: 700;
-      color: #24364b;
-    }
-
-    .summary-label {
-      font-size: 14px;
-      color: #64758a;
-    }
-
-    .filter-container {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-    }
-
-    .search-input,
-    .filter-select {
-      padding: 11px 13px;
-      border: 1px solid #d4e0ec;
-      border-radius: 6px;
-      background-color: white;
-      color: #24364b;
-      font-size: 14px;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .filter-select {
-      min-width: 160px;
-    }
-
-    .search-input:focus,
-    .filter-select:focus {
-      outline: none;
-      border-color: #326b9a;
-      box-shadow: 0 0 0 2px #326b9a20;
-    }
-
-    .table-container {
-      background-color: white;
-      border: 1px solid #d4e0ec;
-      border-radius: 8px;
-      overflow-x: auto;
-    }
-
-    .resources-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .resources-table th {
-      background-color: #e4eff9;
-      color: #24364b;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 16px;
-      white-space: nowrap;
-    }
-
-    .resources-table td {
-      padding: 16px;
-      border-top: 1px solid #e5edf5;
-      font-size: 14px;
-      color: #526477;
-    }
-
-    .resource-name {
-      font-weight: 600;
-      color: #24364b !important;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .available {
-      background-color: #e1f1e8;
-      color: #267348;
-    }
-
-    .unavailable {
-      background-color: #fce8e8;
-      color: #b33a3a;
-    }
-
-    .action-link {
-      color: #326b9a;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .action-link:hover {
-      text-decoration: underline;
-    }
-
-    .empty-message {
-      text-align: center;
-      padding: 35px !important;
-      color: #64758a !important;
-    }
-
-    @@media (max-width: 768px) {
-      .admin-page {
-        padding: 25px 4%;
-      }
-    }
-
-    .page-heading {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .summary-container {
-      gap: 25px;
-      flex-wrap: wrap;
-    }
-
-    .filter-container {
-      flex-direction: column;
-    }
-
-    .search-input,
-    .filter-select,
-    .filter-container button,
-    .filter-container a {
-      width: 100%;
-    }
-  </style>
-  <!-- Page heading -->
-  <div class="page-heading">
-    <div>
-      <h1>Manage resources</h1>
-      <p>Add or edit classrooms and equipment, and update their availability.</p>
+<div class="container admin-page">
+    <div class="page-heading">
+        <div>
+            <h1>Manage resources</h1>
+            <p>Add or edit classrooms and equipment, and update their availability.</p>
+        </div>
+        <a asp-action="CreateResource" class="btn btn-primary">+ Add resource</a>
     </div>
 
-    <a asp-controller="Admin" asp-action="CreateResource" class="btn-primary">
-      + Add resource
-    </a>
-  </div>
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string tempError)
+    {
+        <div class="alert alert-danger" role="alert">@tempError</div>
+    }
+    @if (ViewBag.ApiError is string apiError)
+    {
+        <div class="alert alert-danger" role="alert">@apiError</div>
+    }
 
-  <!-- Resource summary -->
-  <div class="summary-container">
-    <div class="summary-item">
-      <span class="summary-number">@totalResources</span>
-      <span class="summary-label">Resources total</span>
-    </div>
-
-    <div class="summary-item">
-      <span class="summary-number">@availableResources</span>
-      <span class="summary-label">Available</span>
-    </div>
-
-    <div class="summary-item">
-      <span class="summary-number">@unavailableResources</span>
-      <span class="summary-label">Unavailable</span>
-    </div>
-  </div>
-
-  <!-- Search and filters -->
-  <form asp-controller="Admin" asp-action="ResourceManagement" method="get" class="filter-container">
-
-    <input type="text" name="search" value="@search" placeholder="Resource name or ID" class="search-input" />
-
-    <select name="type" class="filter-select">
-      <option value="">All types</option>
-      <option value="Laptop" selected="@(selectedType == "Laptop")">Laptop</option>
-      <option value="Projector" selected="@(selectedType == "Projector")">Projector</option>
-      <option value="Classroom" selected="@(selectedType == "Classroom")">Classroom</option>
-      <option value="Tablet" selected="@(selectedType == "Tablet")">Tablet</option>
-    </select>
-
-    <select name="status" class="filter-select">
-      <option value="">All statuses</option>
-      <option value="Available" selected="@(selectedStatus == "Available")">Available</option>
-      <option value="Unavailable" selected="@(selectedStatus == "Unavailable")">Unavailable</option>
-    </select>
-
-    <button type="submit" class="btn-primary">Search</button>
-
-    <a asp-controller="Admin" asp-action="ResourceManagement" class="btn-secondary">
-      Clear
-    </a>
-  </form>
-
-  <!-- Resources table -->
-  <div class="table-container">
-    <table class="resources-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Resource name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Capacity</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @if (resources.Any())
+    <div class="summary-container">
+        <div class="summary-item">
+            <span class="summary-number">@Model.Count</span>
+            <span class="summary-label">@(string.IsNullOrEmpty(search + selectedType + selectedStatus) ? "Resources in total" : "Matching resources")</span>
+        </div>
+        @foreach (var status in statuses)
         {
-          @foreach (var resource in resources)
-          {
-            <tr>
-              <td>@resource.Id</td>
-              <td class="resource-name">@resource.Name</td>
-              <td>@resource.Type</td>
-              <td>@resource.Description</td>
-              <td>@(resource.Capacity?.ToString() ?? "—")</td>
-              <td>
-                <span
-                  class="status-badge @(resource.Status.ToString().Equals("Available", StringComparison.OrdinalIgnoreCase) ? "available" : "unavailable")">
-                  @resource.Status
-                </span>
-              </td>           
-              <td>
-                <a asp-action="EditResource" asp-route-id="@resource.Id" class="action-link">
-                  Edit
-                </a>
-
-                <form asp-action="DeleteResource" asp-route-id="@resource.Id" method="post" style="display:inline"
-                      onsubmit="return confirm('Are you sure you want to delete this resource?');">
-
-                  @Html.AntiForgeryToken()
-
-                  <button type="submit" class="action-link">
-                    Delete
-                  </button>
-                </form>
-              </td>
-
-            </tr>
-          }
+            <div class="summary-item">
+                <span class="summary-number">@Model.Count(r => r.Status == status)</span>
+                <span class="summary-label">@status</span>
+            </div>
         }
-        else
-        {
-          <tr>
-            <td colspan="7" class="empty-message">
-              No resources found.
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+    </div>
 
+    <form asp-action="ResourceManagement" method="get" class="filter-container">
+        <input type="text" name="search" value="@search" placeholder="Resource name or ID"
+               class="form-control search-input" aria-label="Search resources" />
+
+        <select name="type" class="form-select filter-select" aria-label="Type">
+            <option value="">All types</option>
+            @foreach (var (value, label) in types)
+            {
+                <option value="@value" selected="@(selectedType == value)">@label</option>
+            }
+        </select>
+
+        <select name="status" class="form-select filter-select" aria-label="Status">
+            <option value="">All statuses</option>
+            @foreach (var status in statuses)
+            {
+                <option value="@status" selected="@(selectedStatus == status)">@status</option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="ResourceManagement" class="btn btn-outline-secondary">Clear</a>
+    </form>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Resource</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Capacity</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="empty-message">No resources found.</td>
+                    </tr>
+                }
+                @foreach (var resource in Model)
+                {
+                    <tr>
+                        <td>@resource.Id</td>
+                        <td>
+                            <span class="cell-strong">@resource.Name</span>
+                            <span class="cell-muted">@(resource.Specifications ?? resource.Description)</span>
+                        </td>
+                        <td>@TypeLabel(resource.Type)</td>
+                        <td>@(resource.Capacity?.ToString() ?? "—")</td>
+                        <td><span class="status-pill status-@resource.Status.ToLowerInvariant()">@resource.Status</span></td>
+                        <td>
+                            <div class="admin-actions">
+                                <a asp-action="EditResource" asp-route-id="@resource.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="DeleteResource" asp-route-id="@resource.Id" method="post"
+                                      data-confirm="Delete @resource.Name? This can't be undone."
+                                      onsubmit="return confirm(this.dataset.confirm);">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
-

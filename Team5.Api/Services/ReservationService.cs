@@ -111,6 +111,22 @@ namespace Team5.Api.Services
             reservationRepository.Save();
         }
 
+        public void CreateReservationsInTransaction(IReadOnlyList<Reservation> reservations)
+        {
+            reservationRepository.RunInTransaction(() =>
+            {
+                foreach (Reservation reservation in reservations)
+                {
+                    CreateReservation(reservation);
+                }
+            });
+        }
+
+        public void UpdateReservationInTransaction(int reservationId, Reservation reservation)
+        {
+            reservationRepository.RunInTransaction(() => UpdateReservation(reservationId, reservation));
+        }
+
         public void CancelReservation(int reservationId)
         {
             Reservation reservation =

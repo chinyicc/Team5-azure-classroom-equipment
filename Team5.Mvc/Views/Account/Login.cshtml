@@ -4,34 +4,68 @@
     ViewData["Title"] = "Sign in";
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-sm-10 col-md-6 col-lg-4">
-            <section class="card card-body">
-                <h1 class="h4 mb-3">Sign in</h1>
+<div class="auth-page">
+    <section class="auth-card" aria-labelledby="sign-in-heading">
+        <div class="auth-card-header">
+            <div class="auth-logo" aria-hidden="true">CR</div>
+            <h1 id="sign-in-heading" class="auth-title">Sign in to Campus Reserve</h1>
+            <p class="auth-subtitle">Book classrooms, simulation rooms, laptops and tablets.</p>
+        </div>
 
-                <form asp-controller="Account" asp-action="Login" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="auth-card-body">
+            @if (TempData["SignedOut"] is string signedOut)
+            {
+                <div class="alert alert-success auth-alert" role="status">@signedOut</div>
+            }
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control"
-                               autocomplete="username" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
+            <form asp-controller="Account" asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
 
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
+                @* Wrong password, locked account, API down *@
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger auth-alert" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control"
+                           placeholder="name@example.com"
+                           autocomplete="username" autofocus />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="input-group">
                         <input asp-for="Password" class="form-control"
                                autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
+                        <button type="button" class="btn btn-outline-secondary auth-toggle"
+                                id="toggle-password" aria-controls="Password" aria-pressed="false">
+                            Show
+                        </button>
                     </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
 
-                    <button type="submit" class="btn btn-primary w-100">
-                        Sign in
-                    </button>
-                </form>
-            </section>
+                <button type="submit" class="btn btn-primary w-100 auth-submit">Sign in</button>
+            </form>
+
+            <p class="auth-help">
+                Students, instructors and administrators use their college email.
+                After 5 failed attempts, the account is locked for 15 minutes.
+            </p>
         </div>
-    </div>
+    </section>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Show / hide the password
+        document.getElementById('toggle-password').addEventListener('click', function () {
+            const input = document.getElementById('Password');
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            this.textContent = showing ? 'Show' : 'Hide';
+            this.setAttribute('aria-pressed', String(!showing));
+        });
+    </script>
+}

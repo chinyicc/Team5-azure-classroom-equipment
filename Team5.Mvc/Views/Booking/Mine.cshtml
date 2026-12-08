@@ -1,14 +1,8 @@
+@using Team5.Mvc.Helpers
 @model IReadOnlyList<Team5.Mvc.Models.ReservationRowViewModel>
 
 @{
     ViewData["Title"] = "My reservations";
-    var campusTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
-    string CampusTime(DateTime time)
-    {
-        var utc = DateTime.SpecifyKind(time, DateTimeKind.Utc);
-        return TimeZoneInfo.ConvertTimeFromUtc(utc, campusTimeZone).ToString("MMM d, yyyy h:mm tt");
-    }
 }
 
 <div class="container py-4 booking-page">
@@ -18,6 +12,10 @@
     @if (TempData["BookingSuccess"] is string success)
     {
         <p class="alert alert-success" role="status">@success</p>
+    }
+    @if (TempData["BookingError"] is string bookingError)
+    {
+        <p class="alert alert-danger" role="alert">@bookingError</p>
     }
 
     @if (ViewData["ReservationError"] is string error)
@@ -40,16 +38,28 @@
                         <th scope="col">Start</th>
                         <th scope="col">End</th>
                         <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var reservation in Model)
                     {
+                        var resourceName = reservation.ResourceName ?? $"Resource {reservation.ResourceId}";
                         <tr>
-                            <th scope="row">@(reservation.ResourceName ?? $"Resource {reservation.ResourceId}")</th>
-                            <td>@CampusTime(reservation.StartTime)</td>
-                            <td>@CampusTime(reservation.EndTime)</td>
-                            <td>@reservation.Status</td>
+                            <th scope="row">@resourceName</th>
+                            <td>@CampusTime.Format(reservation.StartTime)</td>
+                            <td>@CampusTime.Format(reservation.EndTime)</td>
+                            <td><span class="status-pill status-@reservation.Status.ToLowerInvariant()">@reservation.Status</span></td>
+                            <td class="text-end">
+                                @if (reservation.IsConfirmed && !reservation.HasStarted)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post" class="d-inline"
+                                          data-confirm="Cancel your reservation of @resourceName on @CampusTime.Format(reservation.StartTime)?"
+                                          onsubmit="return confirm(this.dataset.confirm);">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
